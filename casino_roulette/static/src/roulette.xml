@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="casino_roulette.Game">
+        <div class="cas-game cas-roulette">
+
+            <!-- Header -->
+            <div class="cas-game__head">
+                <h2 class="cas-game__title">🎡 Roulette</h2>
+                <span class="cas-game__hint">European · Single zero · Straight up 35:1</span>
+            </div>
+
+            <!-- Main felt table -->
+            <div class="cas-table rl-table">
+
+                <!-- Wheel display area -->
+                <div class="rl-wheel-area">
+                    <div class="rl-wheel-wrap">
+                        <div class="rl-wheel"
+                             t-att-style="'transform: rotate(' + state.wheelAngle + 'deg);'">
+                            <div class="rl-wheel__inner">
+                                <span class="rl-wheel__label">🎡</span>
+                            </div>
+                        </div>
+                        <!-- Ball -->
+                        <div class="rl-ball-track"
+                             t-att-style="'transform: rotate(' + state.ballAngle + 'deg);'">
+                            <div class="rl-ball"/>
+                        </div>
+                    </div>
+
+                    <!-- Result number badge -->
+                    <div t-if="winningNumber !== null"
+                         t-att-class="'rl-winning-num rl-winning-num--' + winningColor">
+                        <span t-esc="winningNumber"/>
+                    </div>
+
+                    <!-- Spinning indicator -->
+                    <div t-if="state.spinning" class="rl-spinning-label cas-felt-label">
+                        Spinning…
+                    </div>
+                </div>
+
+                <!-- Betting board -->
+                <div class="rl-board">
+
+                    <!-- Zero -->
+                    <div class="rl-zero-row">
+                        <div class="rl-cell rl-cell--green rl-cell--zero"
+                             t-on-click="() => this.placeBet('straight', 0)">
+                            <span class="rl-cell__num">0</span>
+                            <t t-if="getBetAmount('straight', 0) > 0">
+                                <span class="rl-chip-badge" t-esc="formatChips(getBetAmount('straight', 0))"/>
+                            </t>
+                        </div>
+                    </div>
+
+                    <!-- Number grid (12 rows × 3 columns) -->
+                    <div class="rl-number-grid">
+                        <t t-foreach="numberGrid" t-as="row" t-key="row_index">
+                            <t t-foreach="row" t-as="n" t-key="n">
+                                <div t-att-class="'rl-cell ' + numberColorClass(n) + (isWinner(n) ? ' rl-cell--winner' : '')"
+                                     t-on-click="() => this.placeBet('straight', n)">
+                                    <span class="rl-cell__num" t-esc="n"/>
+                                    <t t-if="getBetAmount('straight', n) > 0">
+                                        <span class="rl-chip-badge" t-esc="formatChips(getBetAmount('straight', n))"/>
+                                    </t>
+                                </div>
+                            </t>
+                        </t>
+                    </div>
+
+                    <!-- Column bets (bottom of number grid) -->
+                    <div class="rl-column-row">
+                        <div class="rl-outside-cell"
+                             t-on-click="() => this.placeBet('column', 1)">
+                            <span>Col 1</span>
+                            <t t-if="getBetAmount('column', 1) > 0">
+                                <span class="rl-chip-badge" t-esc="formatChips(getBetAmount('column', 1))"/>
+                            </t>
+                        </div>
+                        <div class="rl-outside-cell"
+                             t-on-click="() => this.placeBet('column', 2)">
+                            <span>Col 2</span>
+                            <t t-if="getBetAmount('column', 2) > 0">
+                                <span class="rl-chip-badge" t-esc="formatChips(getBetAmount('column', 2))"/>
+                            </t>
+                        </div>
+                        <div class="rl-outside-cell"
+                             t-on-click="() => this.placeBet('column', 3)">
+                            <span>Col 3</span>
+                            <t t-if="getBetAmount('column', 3) > 0">
+                                <span class="rl-chip-badge" t-esc="formatChips(getBetAmount('column', 3))"/>
+                            </t>
+                        </div>
+                    </div>
+
+                    <!-- Outside bets panel -->
+                    <div class="rl-outside-panel">
+                        <!-- Dozens -->
+                        <div class="rl-outside-row">
+                            <div class="rl-outside-cell"
+                                 t-on-click="() => this.placeBet('dozen', 1)">
+                                <span>1st 12</span>
+                                <t t-if="getBetAmount('dozen', 1) > 0">
+                                    <span class="rl-chip-badge" t-esc="formatChips(getBetAmount('dozen', 1))"/>
+                                </t>
+                            </div>
+                            <div class="rl-outside-cell"
+                                 t-on-click="() => this.placeBet('dozen', 2)">
+                                <span>2nd 12</span>
+                                <t t-if="getBetAmount('dozen', 2) > 0">
+                                    <span class="rl-chip-badge" t-esc="formatChips(getBetAmount('dozen', 2))"/>
+                                </t>
+                            </div>
+                            <div class="rl-outside-cell"
+                                 t-on-click="() => this.placeBet('dozen', 3)">
+                                <span>3rd 12</span>
+                                <t t-if="getBetAmount('dozen', 3) > 0">
+                                    <span class="rl-chip-badge" t-esc="formatChips(getBetAmount('dozen', 3))"/>
+                                </t>
+                            </div>
+                        </div>
+
+                        <!-- Even-money bets -->
+                        <div class="rl-outside-row">
+                            <div class="rl-outside-cell rl-outside-cell--low"
+                                 t-on-click="() => this.placeBet('low')">
+                                <span>1–18</span>
+                                <t t-if="getBetAmount('low') > 0">
+                                    <span class="rl-chip-badge" t-esc="formatChips(getBetAmount('low'))"/>
+                                </t>
+                            </div>
+                            <div class="rl-outside-cell rl-outside-cell--even"
+                                 t-on-click="() => this.placeBet('even')">
+                                <span>Even</span>
+                                <t t-if="getBetAmount('even') > 0">
+                                    <span class="rl-chip-badge" t-esc="formatChips(getBetAmount('even'))"/>
+                                </t>
+                            </div>
+                            <div class="rl-outside-cell rl-outside-cell--red"
+                                 t-on-click="() => this.placeBet('red')">
+                                <span>Red</span>
+                                <t t-if="getBetAmount('red') > 0">
+                                    <span class="rl-chip-badge" t-esc="formatChips(getBetAmount('red'))"/>
+                                </t>
+                            </div>
+                            <div class="rl-outside-cell rl-outside-cell--black"
+                                 t-on-click="() => this.placeBet('black')">
+                                <span>Black</span>
+                                <t t-if="getBetAmount('black') > 0">
+                                    <span class="rl-chip-badge" t-esc="formatChips(getBetAmount('black'))"/>
+                                </t>
+                            </div>
+                            <div class="rl-outside-cell rl-outside-cell--odd"
+                                 t-on-click="() => this.placeBet('odd')">
+                                <span>Odd</span>
+                                <t t-if="getBetAmount('odd') > 0">
+                                    <span class="rl-chip-badge" t-esc="formatChips(getBetAmount('odd'))"/>
+                                </t>
+                            </div>
+                            <div class="rl-outside-cell rl-outside-cell--high"
+                                 t-on-click="() => this.placeBet('high')">
+                                <span>19–36</span>
+                                <t t-if="getBetAmount('high') > 0">
+                                    <span class="rl-chip-badge" t-esc="formatChips(getBetAmount('high'))"/>
+                                </t>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Result overlay -->
+                <t t-if="state.showResult">
+                    <div t-att-class="'cas-result ' + resultClass">
+                        <div t-att-class="'rl-result-num rl-result-num--' + winningColor">
+                            <t t-esc="winningNumber"/>
+                        </div>
+                        <div class="cas-result__title" t-esc="resultTitle"/>
+                        <div class="cas-result__sub" t-esc="resultSub"/>
+                        <t t-if="state.result and state.result.wins.length > 0">
+                            <div class="rl-wins-list">
+                                <t t-foreach="state.result.wins" t-as="w" t-key="w_index">
+                                    <span class="rl-win-badge" t-esc="w"/>
+                                </t>
+                            </div>
+                        </t>
+                        <div class="cas-actions" style="margin-top: 12px;">
+                            <button class="cas-btn" t-on-click="() => this.spinAgain()">Spin Again</button>
+                            <t t-if="state.lastBets">
+                                <button class="cas-btn cas-btn--ghost" t-on-click="() => this.reBet()">Re-Bet</button>
+                            </t>
+                        </div>
+                    </div>
+                </t>
+            </div>
+
+            <!-- Bet bar -->
+            <div class="cas-betbar">
+                <!-- Chip denominations -->
+                <div class="cas-betbar__group">
+                    <span class="cas-betbar__label">Chip</span>
+                    <t t-foreach="chips" t-as="chip" t-key="chip.v">
+                        <button t-att-class="'cas-chip-btn' + (state.selectedChip === chip.v ? ' is-active' : '')"
+                                t-attf-style="--c: {{ chip.c }};"
+                                t-att-disabled="state.spinning or chip.v > balance"
+                                t-on-click="() => this.selectChip(chip.v)">
+                            <t t-esc="chip.v"/>
+                        </button>
+                    </t>
+                </div>
+
+                <div class="cas-betbar__group">
+                    <span class="cas-betbar__label">Total Bet</span>
+                    <span class="cas-stake" t-esc="formatChips(totalBet)"/>
+                </div>
+
+                <div class="cas-betbar__spacer"/>
+
+                <div class="cas-actions">
+                    <button class="cas-btn cas-btn--ghost"
+                            t-att-disabled="state.spinning or totalBet === 0"
+                            t-on-click="() => this.clearBets()">
+                        Clear
+                    </button>
+                    <button class="cas-btn rl-spin-btn"
+                            t-att-disabled="!canSpin"
+                            t-on-click="() => this.spin()">
+                        <t t-if="state.spinning">Spinning…</t>
+                        <t t-else="">Spin</t>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </t>
+</templates>

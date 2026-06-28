@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="casino_slots.Game">
+        <div class="cas-game cas-slots">
+            <!-- ── Header ── -->
+            <div class="cas-game__head">
+                <h2 class="cas-game__title">🎰 Mega Slot</h2>
+                <span class="cas-game__hint">5 reels · 5 paylines · Bet per spin covers all lines</span>
+            </div>
+
+            <!-- ── Play table ── -->
+            <div class="cas-table cas-slots__table">
+
+                <!-- Win-flash toast (appears briefly on a win) -->
+                <t t-if="state.showFlash">
+                    <div class="cas-winflash">
+                        🎉 +<t t-esc="formatChips(state.lastPayout)"/> chips!
+                    </div>
+                </t>
+
+                <!-- Reel cabinet -->
+                <div t-att-class="'cas-slots__cabinet' + (state.phase === 'spinning' ? ' is-spinning' : '')">
+                    <!-- 5 reel columns -->
+                    <t t-foreach="[0,1,2,3,4]" t-as="col" t-key="col">
+                        <div class="cas-slots__reel"
+                             t-attf-style="--reel-delay: {{ col * 0.3 }}s;">
+                            <!-- 3 visible rows -->
+                            <t t-foreach="[0,1,2]" t-as="row" t-key="row">
+                                <div t-att-class="'cas-slots__cell' +
+                                     (state.phase === 'spinning' ? ' is-spinning' : '') +
+                                     (state.phase === 'result' and isWinCell(row, col) ? ' is-win' : '')">
+                                    <!-- Show actual grid after spin resolves, idle symbols otherwise -->
+                                    <t t-if="state.grid">
+                                        <t t-esc="state.grid[row][col]"/>
+                                    </t>
+                                    <t t-else="">
+                                        <t t-esc="idleSymbol(row, col)"/>
+                                    </t>
+                                </div>
+                            </t>
+                        </div>
+                    </t>
+                </div>
+
+                <!-- Win description strip -->
+                <t t-if="state.phase === 'result' and state.lines.length">
+                    <div class="cas-slots__winstrip">
+                        <t t-foreach="state.lines" t-as="line" t-key="line.line">
+                            <span class="cas-slots__winitem">
+                                <t t-esc="line.symbol"/> ×<t t-esc="line.count"/>
+                                <span class="cas-slots__winamt"> +<t t-esc="formatChips(line.payout)"/></span>
+                            </span>
+                        </t>
+                    </div>
+                </t>
+
+                <!-- Result overlay -->
+                <t t-if="state.phase === 'result'">
+                    <div t-att-class="'cas-result ' + resultClass">
+                        <div class="cas-result__title" t-esc="resultTitle"/>
+                        <div class="cas-result__sub" t-esc="resultSub"/>
+                        <t t-if="winDescription">
+                            <div class="cas-slots__result-lines" t-esc="winDescription"/>
+                        </t>
+                        <button class="cas-btn" t-on-click="() => this.newSpin()">Spin Again</button>
+                    </div>
+                </t>
+
+            </div>
+
+            <!-- ── Bet bar ── -->
+            <div class="cas-betbar">
+                <!-- Chip denominations -->
+                <div class="cas-betbar__group">
+                    <t t-foreach="chips" t-as="chip" t-key="chip.v">
+                        <button class="cas-chip-btn"
+                                t-attf-style="--c: {{ chip.c }};"
+                                t-att-disabled="state.busy or chip.v > balance"
+                                t-on-click="() => this.addChip(chip.v)">
+                            <t t-esc="chip.v"/>
+                        </button>
+                    </t>
+                </div>
+
+                <!-- Current stake -->
+                <div class="cas-betbar__group">
+                    <span class="cas-betbar__label">Stake</span>
+                    <span class="cas-stake" t-esc="formatChips(state.stake)"/>
+                </div>
+
+                <!-- Action buttons -->
+                <div class="cas-betbar__group">
+                    <button class="cas-btn cas-btn--ghost"
+                            t-att-disabled="state.busy or state.stake === 0"
+                            t-on-click="() => this.clearStake()">Clear</button>
+                    <button class="cas-btn cas-btn--ghost cas-slots__max"
+                            t-att-disabled="state.busy or balance === 0"
+                            t-on-click="() => this.setMaxBet()">Max</button>
+                </div>
+
+                <div class="cas-betbar__spacer"/>
+
+                <!-- SPIN button -->
+                <button class="cas-btn cas-slots__spin"
+                        t-att-disabled="!canSpin"
+                        t-on-click="() => this.spin()">
+                    <t t-if="state.phase === 'spinning'">Spinning…</t>
+                    <t t-else="">SPIN</t>
+                </button>
+            </div>
+        </div>
+    </t>
+</templates>

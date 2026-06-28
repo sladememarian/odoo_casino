@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="casino_poker.Game">
+        <div class="cas-game cas-poker">
+            <div class="cas-game__head">
+                <h2 class="cas-game__title">🃏 Five-Card Draw</h2>
+                <span class="cas-game__hint">
+                    Dealer stands pat on pair or better · Royal flush pays 100x
+                </span>
+            </div>
+
+            <div class="cas-table">
+                <!-- Dealer row -->
+                <div class="cas-poker-row">
+                    <div class="cas-felt-label">
+                        Dealer
+                        <t t-if="state.round and state.round.status === 'done'">
+                            · <span class="cas-score" t-esc="state.round.dealer_rank"/>
+                        </t>
+                    </div>
+                    <div class="cas-hand cas-hand--center">
+                        <t t-if="state.round">
+                            <t t-foreach="state.round.dealer" t-as="c" t-key="c_index">
+                                <PlayingCard
+                                    faceDown="c.down or false"
+                                    rank="c.rank or ''"
+                                    suit="c.suit or ''"/>
+                            </t>
+                        </t>
+                        <t t-else="">
+                            <div class="cas-poker-placeholder">Dealer hand</div>
+                        </t>
+                    </div>
+                </div>
+
+                <!-- Player row -->
+                <div class="cas-poker-row">
+                    <div class="cas-felt-label">
+                        You
+                        <t t-if="state.round">
+                            · <span class="cas-score" t-esc="state.round.player_rank"/>
+                        </t>
+                    </div>
+                    <div class="cas-hand cas-hand--center">
+                        <t t-if="state.round">
+                            <t t-foreach="state.round.player" t-as="c" t-key="c_index">
+                                <div
+                                    t-att-class="'cas-poker-card-wrap' + (state.holds[c_index] ? ' is-held' : '') + (state.phase === 'draw' ? ' is-clickable' : '')"
+                                    t-on-click="() => this.toggleHold(c_index)">
+                                    <PlayingCard rank="c.rank" suit="c.suit"/>
+                                    <t t-if="state.holds[c_index]">
+                                        <div class="cas-hold-badge">HELD</div>
+                                    </t>
+                                </div>
+                            </t>
+                        </t>
+                        <t t-else="">
+                            <div class="cas-poker-placeholder">Your hand</div>
+                        </t>
+                    </div>
+                </div>
+
+                <!-- Result overlay -->
+                <t t-if="state.phase === 'result'">
+                    <div t-att-class="'cas-result ' + resultClass">
+                        <div class="cas-result__title" t-esc="resultTitle"/>
+                        <t t-if="state.round.dealer_rank">
+                            <div class="cas-result__sub">
+                                Dealer: <t t-esc="state.round.dealer_rank"/>
+                                · You: <t t-esc="state.round.player_rank"/>
+                            </div>
+                        </t>
+                        <div class="cas-result__sub" t-esc="resultSub"/>
+                        <button class="cas-btn" t-on-click="() => this.newRound()">New Hand</button>
+                    </div>
+                </t>
+            </div>
+
+            <!-- Bet bar -->
+            <div class="cas-betbar">
+                <t t-if="state.phase === 'bet'">
+                    <div class="cas-betbar__group">
+                        <t t-foreach="chips" t-as="chip" t-key="chip.v">
+                            <button
+                                class="cas-chip-btn"
+                                t-attf-style="--c: {{ chip.c }};"
+                                t-att-disabled="state.busy or chip.v > balance"
+                                t-on-click="() => this.addChip(chip.v)">
+                                <t t-esc="chip.v"/>
+                            </button>
+                        </t>
+                    </div>
+                    <div class="cas-betbar__group">
+                        <span class="cas-betbar__label">Stake</span>
+                        <span class="cas-stake" t-esc="formatChips(state.stake)"/>
+                        <button class="cas-btn cas-btn--ghost" t-on-click="() => this.clearStake()">Clear</button>
+                    </div>
+                    <div class="cas-betbar__spacer"/>
+                    <button
+                        class="cas-btn cas-poker-deal"
+                        t-att-disabled="!canDeal"
+                        t-on-click="() => this.deal()">Deal</button>
+                </t>
+
+                <t t-elif="state.phase === 'draw'">
+                    <span class="cas-betbar__label">Stake</span>
+                    <span class="cas-stake" t-esc="formatChips(state.round.bet)"/>
+                    <div class="cas-betbar__spacer"/>
+                    <div class="cas-actions">
+                        <button
+                            class="cas-btn"
+                            t-att-disabled="!canDraw"
+                            t-on-click="() => this.draw()">Draw</button>
+                        <button
+                            class="cas-btn cas-btn--ghost"
+                            t-att-disabled="!canDraw"
+                            t-on-click="() => { this.state.holds = [true,true,true,true,true]; this.draw(); }">Stand Pat</button>
+                    </div>
+                </t>
+
+                <t t-else="">
+                    <span class="cas-betbar__label">Last stake</span>
+                    <span class="cas-stake" t-esc="formatChips(state.round.bet)"/>
+                    <div class="cas-betbar__spacer"/>
+                    <button class="cas-btn" t-on-click="() => this.newRound()">New Hand</button>
+                </t>
+            </div>
+        </div>
+    </t>
+</templates>

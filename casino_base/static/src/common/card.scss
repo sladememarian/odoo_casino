@@ -1,0 +1,59 @@
+// ===========================================================================
+//  Reusable playing card (blackjack / poker / hokm)
+// ===========================================================================
+.o_casino {
+    .cas-card {
+        --w: 76px;
+        --h: 108px;
+        position: relative;
+        width: var(--w);
+        height: var(--h);
+        border-radius: 9px;
+        background: linear-gradient(160deg, #fffefb, #ede6d6);
+        color: #16181d;
+        box-shadow: 0 8px 18px rgba(0, 0, 0, .4), inset 0 0 0 1px rgba(0, 0, 0, .08);
+        flex: 0 0 auto;
+        animation: cas-deal .28s cubic-bezier(.2, .9, .25, 1) both;
+
+        &--sm { --w: 56px; --h: 80px; }
+        &--red { color: var(--cas-red); }
+
+        &__corner {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            line-height: 1;
+            font-weight: 800;
+        }
+        &__corner--tl { top: 6px; left: 7px; }
+        &__corner--br { bottom: 6px; right: 7px; transform: rotate(180deg); }
+        &__rank { font-size: 16px; }
+        &__pip { font-size: 13px; }
+        &__center {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            opacity: .92;
+        }
+        &--sm &__rank { font-size: 12px; }
+        &--sm &__center { font-size: 28px; }
+
+        &__back {
+            position: absolute;
+            inset: 4px;
+            border-radius: 6px;
+            background:
+                repeating-linear-gradient(45deg, var(--cas-red-2) 0 7px, #6c0f18 7px 14px);
+            box-shadow: inset 0 0 0 2px var(--cas-gold);
+        }
+    }
+
+    @keyframes cas-deal {
+        from { opacity: 0; transform: translateY(-18px) rotate(-6deg) scale(.96); }
+        to   { opacity: 1; transform: none; }
+    }
+}

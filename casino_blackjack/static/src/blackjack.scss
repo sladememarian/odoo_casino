@@ -1,0 +1,23 @@
+.o_casino .cas-blackjack {
+    .cas-bj-row {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+    }
+    .cas-bj-row:first-child { margin-bottom: auto; }
+    .cas-bj-row:nth-child(2) { margin-top: auto; }
+
+    .cas-bj-placeholder {
+        color: rgba(245, 240, 225, .35);
+        font-style: italic;
+        padding: 30px 0;
+    }
+    .cas-bj-deal { min-width: 120px; font-size: 16px; }
+
+    .cas-felt-label .cas-score {
+        margin-left: 4px;
+        padding: 2px 10px;
+        font-size: 14px;
+    }
+}

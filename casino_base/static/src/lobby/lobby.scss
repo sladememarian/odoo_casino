@@ -1,0 +1,148 @@
+// ===========================================================================
+//  Casino lobby layout
+// ===========================================================================
+.o_casino_lobby {
+    display: flex;
+    flex-direction: column;
+
+    // ----- top bar ---------------------------------------------------------
+    .cas-topbar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 14px 22px;
+        background: linear-gradient(180deg, rgba(0, 0, 0, .55), rgba(0, 0, 0, .15));
+        border-bottom: 1px solid rgba(214, 175, 84, .25);
+        backdrop-filter: blur(6px);
+    }
+    .cas-topbar__left, .cas-topbar__right { display: flex; align-items: center; gap: 14px; }
+
+    .cas-brand { display: flex; align-items: center; gap: 10px; }
+    .cas-brand__logo { font-size: 26px; }
+    .cas-brand__name { font-size: 22px; font-weight: 900; letter-spacing: 2px; }
+
+    .cas-balance {
+        display: flex; align-items: baseline; gap: 8px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        background: rgba(0, 0, 0, .35);
+        border: 1px solid rgba(214, 175, 84, .4);
+        box-shadow: inset 0 0 18px rgba(214, 175, 84, .12);
+        transition: transform .2s ease;
+        &--busy { animation: cas-pulse .8s ease infinite; }
+        &__icon { font-size: 18px; }
+        &__amt { font-size: 22px; font-weight: 800; color: var(--cas-gold-2); }
+        &__lbl { font-size: 12px; color: var(--cas-muted); text-transform: uppercase; }
+    }
+    @keyframes cas-pulse { 50% { transform: scale(1.04); } }
+
+    // ----- lobby grid ------------------------------------------------------
+    .cas-lobby-grid {
+        flex: 1;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 320px;
+        gap: 24px;
+        padding: 28px;
+        @media (max-width: 1100px) { grid-template-columns: 1fr; }
+    }
+
+    .cas-hero { margin-bottom: 22px; }
+    .cas-hero__title {
+        font-size: 34px; font-weight: 900; margin: 0 0 6px;
+        background: linear-gradient(180deg, #fff, #cdd8cf);
+        -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .cas-hero__sub { color: var(--cas-muted); margin: 0; font-size: 15px; }
+
+    // ----- game cards ------------------------------------------------------
+    .cas-game-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+        gap: 18px;
+    }
+    .cas-game-card {
+        position: relative;
+        text-align: left;
+        cursor: pointer;
+        border: 1px solid rgba(255, 255, 255, .08);
+        border-radius: 18px;
+        padding: 20px;
+        min-height: 170px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        color: var(--cas-text);
+        overflow: hidden;
+        background:
+            radial-gradient(120% 120% at 0% 0%, color-mix(in srgb, var(--accent) 55%, transparent), transparent 60%),
+            linear-gradient(180deg, rgba(255, 255, 255, .05), rgba(0, 0, 0, .25));
+        box-shadow: var(--cas-shadow);
+        transition: transform .14s ease, box-shadow .14s ease, border-color .14s ease;
+
+        &::after {
+            content: "";
+            position: absolute; inset: 0;
+            border-radius: 18px;
+            box-shadow: inset 0 0 0 1px rgba(214, 175, 84, 0);
+            transition: box-shadow .14s ease;
+        }
+        &:hover {
+            transform: translateY(-4px);
+            border-color: rgba(214, 175, 84, .5);
+            &::after { box-shadow: inset 0 0 0 1px rgba(214, 175, 84, .6); }
+        }
+        &:hover .cas-game-card__play { opacity: 1; transform: translateX(0); }
+
+        &__icon { font-size: 44px; line-height: 1; filter: drop-shadow(0 4px 8px rgba(0,0,0,.5)); }
+        &__name { font-size: 20px; font-weight: 800; }
+        &__tag { font-size: 13px; color: var(--cas-muted); }
+        &__play {
+            margin-top: auto;
+            font-weight: 700;
+            color: var(--cas-gold-2);
+            opacity: .65;
+            transform: translateX(-4px);
+            transition: opacity .14s ease, transform .14s ease;
+        }
+    }
+
+    // ----- side panels -----------------------------------------------------
+    .cas-side { display: flex; flex-direction: column; gap: 18px; }
+    .cas-panel__title { margin: 0; padding: 14px 16px; font-size: 15px; border-bottom: 1px solid rgba(255,255,255,.07); }
+
+    .cas-leaderboard__list { list-style: none; margin: 0; padding: 6px 8px; }
+    .cas-leaderboard__list li {
+        display: grid;
+        grid-template-columns: 28px 1fr auto;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 10px;
+        border-radius: 10px;
+        font-size: 14px;
+        &.is-me { background: rgba(214, 175, 84, .14); outline: 1px solid rgba(214,175,84,.35); }
+    }
+    .cas-rank { color: var(--cas-gold-2); font-weight: 800; text-align: center; }
+    .cas-lbal { color: var(--cas-gold-2); font-weight: 700; }
+
+    .cas-history__list { list-style: none; margin: 0; padding: 6px 8px; max-height: 280px; overflow: auto; }
+    .cas-history__list li {
+        display: flex; align-items: center; gap: 8px;
+        padding: 7px 10px; font-size: 13px;
+        border-bottom: 1px dashed rgba(255, 255, 255, .06);
+    }
+    .cas-h-kind { font-weight: 700; }
+    .cas-h-game { color: var(--cas-muted); text-transform: capitalize; flex: 1; }
+    .cas-h-amt { font-weight: 800; font-variant-numeric: tabular-nums; }
+    .cas-h-amt.pos { color: var(--cas-win); }
+    .cas-h-amt.neg { color: var(--cas-lose); }
+    .cas-history__empty { color: var(--cas-muted); justify-content: center; }
+
+    .cas-empty { padding: 22px; color: var(--cas-muted); }
+
+    // ----- game stage ------------------------------------------------------
+    .cas-stage { flex: 1; padding: 22px; display: flex; }
+}

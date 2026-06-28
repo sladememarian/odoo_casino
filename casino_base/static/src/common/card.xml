@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="casino_base.PlayingCard">
+        <div class="cas-card" t-att-class="{ 'cas-card--down': props.faceDown, 'cas-card--sm': props.small, 'cas-card--red': isRed }">
+            <t t-if="props.faceDown">
+                <div class="cas-card__back"/>
+            </t>
+            <t t-else="">
+                <div class="cas-card__corner cas-card__corner--tl">
+                    <span class="cas-card__rank" t-esc="props.rank"/>
+                    <span class="cas-card__pip" t-esc="glyph"/>
+                </div>
+                <div class="cas-card__center" t-esc="glyph"/>
+                <div class="cas-card__corner cas-card__corner--br">
+                    <span class="cas-card__rank" t-esc="props.rank"/>
+                    <span class="cas-card__pip" t-esc="glyph"/>
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>

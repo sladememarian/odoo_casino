@@ -1,0 +1,11 @@
+# Python / Odoo runtime artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Editor / OS noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

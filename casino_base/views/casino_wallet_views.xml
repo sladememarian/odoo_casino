@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Wallet (admin oversight) -->
+    <record id="view_casino_wallet_list" model="ir.ui.view">
+        <field name="name">casino.wallet.list</field>
+        <field name="model">casino.wallet</field>
+        <field name="arch" type="xml">
+            <list string="Wallets" default_order="balance desc">
+                <field name="user_id"/>
+                <field name="balance"/>
+                <field name="total_wagered"/>
+                <field name="total_won"/>
+                <field name="last_bonus_date"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_casino_wallet_form" model="ir.ui.view">
+        <field name="name">casino.wallet.form</field>
+        <field name="model">casino.wallet</field>
+        <field name="arch" type="xml">
+            <form string="Wallet">
+                <sheet>
+                    <group>
+                        <field name="user_id"/>
+                        <field name="balance"/>
+                        <field name="last_bonus_date"/>
+                    </group>
+                    <notebook>
+                        <page string="Transactions">
+                            <field name="transaction_ids">
+                                <list>
+                                    <field name="create_date"/>
+                                    <field name="kind"/>
+                                    <field name="game"/>
+                                    <field name="amount"/>
+                                    <field name="balance_after"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_casino_wallet" model="ir.actions.act_window">
+        <field name="name">Wallets</field>
+        <field name="res_model">casino.wallet</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Transactions (admin oversight) -->
+    <record id="view_casino_transaction_list" model="ir.ui.view">
+        <field name="name">casino.transaction.list</field>
+        <field name="model">casino.transaction</field>
+        <field name="arch" type="xml">
+            <list string="Transactions">
+                <field name="create_date"/>
+                <field name="user_id"/>
+                <field name="kind"/>
+                <field name="game"/>
+                <field name="amount"/>
+                <field name="balance_after"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_casino_transaction" model="ir.actions.act_window">
+        <field name="name">Transactions</field>
+        <field name="res_model">casino.transaction</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

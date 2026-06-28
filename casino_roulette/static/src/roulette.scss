@@ -1,0 +1,306 @@
+// ===========================================================================
+//  Casino Roulette — component styles
+//  All rules live inside .o_casino so they never bleed into the rest of Odoo.
+// ===========================================================================
+.o_casino .cas-roulette {
+
+    // -----------------------------------------------------------------------
+    // Layout of the main felt table
+    // -----------------------------------------------------------------------
+    .rl-table {
+        display: flex;
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 20px;
+        flex-wrap: wrap;
+        min-height: 480px;
+    }
+
+    // -----------------------------------------------------------------------
+    // Wheel area (left column)
+    // -----------------------------------------------------------------------
+    .rl-wheel-area {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+        min-width: 180px;
+        flex: 0 0 180px;
+        position: relative;
+    }
+
+    .rl-wheel-wrap {
+        position: relative;
+        width: 160px;
+        height: 160px;
+    }
+
+    .rl-wheel {
+        width: 160px;
+        height: 160px;
+        border-radius: 50%;
+        background:
+            radial-gradient(circle at 50% 50%, #1a0a0a 30%, #4a1010 60%, #7a1c1c 78%, #9b1c2e 88%, #2a0808 100%);
+        border: 4px solid rgba(214, 175, 84, .65);
+        box-shadow:
+            0 0 0 2px rgba(0,0,0,.5),
+            0 8px 28px rgba(0,0,0,.6),
+            inset 0 0 20px rgba(0,0,0,.6);
+        transition: transform 1.8s cubic-bezier(0.17, 0.67, 0.12, 1.0);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .rl-wheel__inner {
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 40% 35%, #d6af54, #7a5a10);
+        border: 3px solid rgba(255,255,255,.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        box-shadow: 0 2px 8px rgba(0,0,0,.5);
+    }
+
+    .rl-wheel__label { line-height: 1; }
+
+    // Ball track (counter-rotates)
+    .rl-ball-track {
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        transition: transform 1.8s cubic-bezier(0.17, 0.67, 0.12, 1.0);
+    }
+
+    .rl-ball {
+        position: absolute;
+        top: 10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 35%, #fff, #d0d0d0 55%, #a0a0a0);
+        box-shadow: 0 2px 6px rgba(0,0,0,.6);
+    }
+
+    // Winning number badge beneath the wheel
+    .rl-winning-num {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        font-size: 28px;
+        font-weight: 900;
+        color: #fff;
+        border: 3px solid rgba(214, 175, 84, .7);
+        box-shadow: 0 0 20px rgba(0,0,0,.5);
+        animation: rl-pop-in .3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+
+        &.rl-winning-num--red   { background: #c8141c; box-shadow: 0 0 20px rgba(200,20,28,.5); }
+        &.rl-winning-num--black { background: #1a1a1a; }
+        &.rl-winning-num--green { background: #1a6b3a; box-shadow: 0 0 20px rgba(26,107,58,.5); }
+    }
+
+    @keyframes rl-pop-in {
+        from { opacity: 0; transform: scale(.4); }
+        to   { opacity: 1; transform: scale(1); }
+    }
+
+    .rl-spinning-label {
+        font-size: 13px;
+        letter-spacing: 2px;
+        animation: rl-pulse 1s ease-in-out infinite;
+    }
+    @keyframes rl-pulse { 0%,100%{opacity:.4;} 50%{opacity:1;} }
+
+    // -----------------------------------------------------------------------
+    // Betting board (right column)
+    // -----------------------------------------------------------------------
+    .rl-board {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 280px;
+    }
+
+    // Zero row
+    .rl-zero-row {
+        display: flex;
+    }
+
+    // Number grid: 12 rows × 3 cols
+    .rl-number-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 3px;
+    }
+
+    // Individual number cell
+    .rl-cell {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 36px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 700;
+        font-size: 13px;
+        color: #fff;
+        user-select: none;
+        border: 1px solid rgba(255,255,255,.12);
+        transition: filter .1s ease, transform .08s ease;
+
+        &:hover  { filter: brightness(1.25); transform: translateY(-1px); }
+        &:active { transform: translateY(0); }
+
+        &.rl-cell--red   { background: #9b1c2e; }
+        &.rl-cell--black { background: #1a1a1a; }
+        &.rl-cell--green { background: #1a6b3a; }
+
+        &.rl-cell--zero {
+            grid-column: 1 / -1;
+            min-height: 40px;
+            font-size: 15px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #1a6b3a, #0f4023);
+        }
+
+        &.rl-cell--winner {
+            outline: 3px solid var(--cas-gold-2);
+            outline-offset: 1px;
+            animation: rl-winner-flash .5s ease 3;
+        }
+    }
+
+    @keyframes rl-winner-flash {
+        0%,100% { filter: brightness(1); }
+        50%      { filter: brightness(1.8); }
+    }
+
+    .rl-cell__num {
+        position: relative;
+        z-index: 1;
+        line-height: 1;
+    }
+
+    // Chip badge overlay on a bet cell
+    .rl-chip-badge {
+        position: absolute;
+        top: 2px;
+        right: 3px;
+        font-size: 9px;
+        font-weight: 800;
+        background: var(--cas-gold);
+        color: var(--cas-ink);
+        border-radius: 999px;
+        padding: 1px 4px;
+        line-height: 1.4;
+        z-index: 2;
+        pointer-events: none;
+    }
+
+    // Column bets row
+    .rl-column-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 3px;
+        margin-top: 2px;
+    }
+
+    // Outside bets panel
+    .rl-outside-panel {
+        margin-top: 4px;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+    }
+
+    .rl-outside-row {
+        display: flex;
+        gap: 3px;
+    }
+
+    // Outside/column bet cell
+    .rl-outside-cell {
+        position: relative;
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 36px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 700;
+        font-size: 11px;
+        color: rgba(245, 240, 225, .85);
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        user-select: none;
+        border: 1px solid rgba(255,255,255,.14);
+        background: rgba(255,255,255,.07);
+        transition: filter .1s ease, transform .08s ease, background .1s ease;
+
+        &:hover  { background: rgba(255,255,255,.14); transform: translateY(-1px); }
+        &:active { transform: translateY(0); }
+
+        &.rl-outside-cell--red   { background: rgba(155,28,46,.55); &:hover { background: rgba(155,28,46,.8); } }
+        &.rl-outside-cell--black { background: rgba(26,26,26,.7);   &:hover { background: rgba(26,26,26,.9); } }
+
+        .rl-chip-badge { top: 2px; right: 3px; }
+    }
+
+    // -----------------------------------------------------------------------
+    // Result overlay extras
+    // -----------------------------------------------------------------------
+    .rl-result-num {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 32px;
+        font-weight: 900;
+        color: #fff;
+        border: 3px solid rgba(214, 175, 84, .7);
+        margin-bottom: 6px;
+
+        &.rl-result-num--red   { background: #c8141c; }
+        &.rl-result-num--black { background: #1a1a1a; border-color: rgba(255,255,255,.3); }
+        &.rl-result-num--green { background: #1a6b3a; }
+    }
+
+    .rl-wins-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        justify-content: center;
+        margin-top: 6px;
+        max-width: 300px;
+    }
+
+    .rl-win-badge {
+        background: rgba(81, 216, 138, .18);
+        border: 1px solid rgba(81, 216, 138, .45);
+        color: var(--cas-win);
+        border-radius: 999px;
+        padding: 3px 10px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    // Spin button styling
+    .rl-spin-btn {
+        min-width: 100px;
+        font-size: 16px;
+        font-weight: 800;
+    }
+}

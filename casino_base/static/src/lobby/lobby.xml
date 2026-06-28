@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="casino_base.Lobby">
+        <div class="o_casino o_casino_lobby">
+
+            <!-- ============ TOP BAR ============ -->
+            <header class="cas-topbar">
+                <div class="cas-topbar__left">
+                    <t t-if="state.view === 'game'">
+                        <button class="cas-btn cas-btn--ghost cas-back" t-on-click="() => this.goLobby()">
+                            ← Lobby
+                        </button>
+                    </t>
+                    <div class="cas-brand">
+                        <span class="cas-brand__logo">🎰</span>
+                        <span class="cas-brand__name cas-gold-text">ODOO ROYALE</span>
+                    </div>
+                </div>
+                <div class="cas-topbar__right">
+                    <div class="cas-balance" t-att-class="{ 'cas-balance--busy': casino.state.busy }">
+                        <span class="cas-balance__icon">🪙</span>
+                        <span class="cas-balance__amt cas-chip-amt" t-esc="formatChips(casino.state.balance)"/>
+                        <span class="cas-balance__lbl">chips</span>
+                    </div>
+                    <button class="cas-btn cas-bonus" t-att-disabled="!casino.state.canClaimBonus"
+                            t-on-click="() => this.onClaimBonus()">
+                        🎁 Daily +<t t-esc="casino.state.bonusAmount"/>
+                    </button>
+                </div>
+            </header>
+
+            <!-- ============ GAME VIEW ============ -->
+            <t t-if="state.view === 'game' and currentGame">
+                <div class="cas-stage">
+                    <t t-component="currentGame.Component" t-props="gameProps"/>
+                </div>
+            </t>
+
+            <!-- ============ LOBBY VIEW ============ -->
+            <t t-else="">
+                <div class="cas-lobby-grid">
+                    <main class="cas-lobby-main">
+                        <section class="cas-hero">
+                            <h1 class="cas-hero__title">The house always entertains.</h1>
+                            <p class="cas-hero__sub">Play-money tables. Real adrenaline. Pick your game.</p>
+                        </section>
+
+                        <t t-if="games.length === 0">
+                            <div class="cas-panel cas-empty">
+                                No games installed yet. Install a game module
+                                (casino_blackjack, casino_roulette, …) and it will appear here.
+                            </div>
+                        </t>
+
+                        <div class="cas-game-grid">
+                            <t t-foreach="games" t-as="g" t-key="g.id">
+                                <button class="cas-game-card" t-on-click="() => this.openGame(g.id)"
+                                        t-attf-style="--accent: {{ g.accent || '#1f7a4d' }};">
+                                    <div class="cas-game-card__icon" t-esc="g.icon"/>
+                                    <div class="cas-game-card__body">
+                                        <div class="cas-game-card__name" t-esc="g.name"/>
+                                        <div class="cas-game-card__tag" t-esc="g.tagline"/>
+                                    </div>
+                                    <div class="cas-game-card__play">Play ▸</div>
+                                </button>
+                            </t>
+                        </div>
+                    </main>
+
+                    <!-- ===== SIDE: leaderboard + history ===== -->
+                    <aside class="cas-side">
+                        <div class="cas-panel cas-leaderboard">
+                            <h3 class="cas-panel__title">🏆 Leaderboard</h3>
+                            <ol class="cas-leaderboard__list">
+                                <t t-foreach="casino.state.leaderboard" t-as="row" t-key="row_index">
+                                    <li t-att-class="{ 'is-me': row.is_me }">
+                                        <span class="cas-rank" t-esc="row_index + 1"/>
+                                        <span class="cas-lname" t-esc="row.name"/>
+                                        <span class="cas-lbal cas-chip-amt" t-esc="formatChips(row.balance)"/>
+                                    </li>
+                                </t>
+                            </ol>
+                        </div>
+
+                        <div class="cas-panel cas-history">
+                            <h3 class="cas-panel__title">🧾 Recent</h3>
+                            <ul class="cas-history__list">
+                                <t t-if="casino.state.history.length === 0">
+                                    <li class="cas-history__empty">No plays yet — go win some chips!</li>
+                                </t>
+                                <t t-foreach="casino.state.history" t-as="tx" t-key="tx.id">
+                                    <li>
+                                        <span class="cas-h-kind" t-esc="kindLabel(tx.kind)"/>
+                                        <span class="cas-h-game" t-esc="tx.game"/>
+                                        <span t-att-class="'cas-h-amt ' + (tx.amount >= 0 ? 'pos' : 'neg')">
+                                            <t t-esc="tx.amount >= 0 ? '+' : ''"/><t t-esc="formatChips(tx.amount)"/>
+                                        </span>
+                                    </li>
+                                </t>
+                            </ul>
+                        </div>
+                    </aside>
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>

@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="casino_hokm.Game">
+        <div class="cas-game cas-hokm">
+
+            <!-- Header -->
+            <div class="cas-game__head">
+                <h2 class="cas-game__title">👑 Hokm</h2>
+                <span class="cas-game__hint">Call trump · Win 7 tricks with your partner</span>
+                <t t-if="state.round and state.round.trump">
+                    <span class="cas-hokm-trump-badge">
+                        Trump: <span t-esc="trumpDisplay"/>
+                    </span>
+                </t>
+            </div>
+
+            <!-- Felt table -->
+            <div class="cas-table cas-hokm-table">
+
+                <!-- Trick score bar -->
+                <div class="cas-hokm-scorebar">
+                    <span class="cas-felt-label">Tricks</span>
+                    <span class="cas-score cas-hokm-score--us" t-esc="tricks[0]"/>
+                    <span class="cas-felt-label">–</span>
+                    <span class="cas-score cas-hokm-score--them" t-esc="tricks[1]"/>
+                    <span class="cas-felt-label">Target: 7</span>
+                </div>
+
+                <!-- TOP seat: partner (seat 2) -->
+                <div class="cas-hokm-seat cas-hokm-seat--top">
+                    <div class="cas-felt-label">
+                        Partner
+                        <t t-if="state.round and state.round.turn === 2 and state.round.status === 'play'">
+                            <span class="cas-hokm-turn-dot">●</span>
+                        </t>
+                    </div>
+                    <div class="cas-hand cas-hand--center">
+                        <t t-if="state.round">
+                            <t t-foreach="Array(state.round.hand_counts[2]).fill(0)" t-as="x" t-key="x_index">
+                                <PlayingCard faceDown="true" small="true"/>
+                            </t>
+                        </t>
+                        <t t-else="">
+                            <div class="cas-hokm-placeholder">Partner</div>
+                        </t>
+                    </div>
+                </div>
+
+                <!-- MIDDLE row: left opponent | current trick | right opponent -->
+                <div class="cas-hokm-middle">
+
+                    <!-- LEFT seat: opponent (seat 1) -->
+                    <div class="cas-hokm-seat cas-hokm-seat--left">
+                        <div class="cas-felt-label">
+                            Left
+                            <t t-if="state.round and state.round.turn === 1 and state.round.status === 'play'">
+                                <span class="cas-hokm-turn-dot">●</span>
+                            </t>
+                        </div>
+                        <div class="cas-hand cas-hokm-hand--vert">
+                            <t t-if="state.round">
+                                <t t-foreach="Array(state.round.hand_counts[1]).fill(0)" t-as="x" t-key="x_index">
+                                    <PlayingCard faceDown="true" small="true"/>
+                                </t>
+                            </t>
+                        </div>
+                    </div>
+
+                    <!-- CENTER: current trick area -->
+                    <div class="cas-hokm-trick">
+                        <div class="cas-felt-label cas-hokm-trick-label">Current Trick</div>
+                        <div class="cas-hokm-trick-grid">
+                            <!-- Partner (seat 2) played card — top of grid -->
+                            <div class="cas-hokm-trick-slot cas-hokm-trick-slot--top">
+                                <t t-if="trickCards[2]">
+                                    <PlayingCard rank="trickCards[2].rank" suit="trickCards[2].suit" small="true"/>
+                                </t>
+                                <t t-else="">
+                                    <div class="cas-hokm-trick-empty"/>
+                                </t>
+                            </div>
+                            <!-- Left opp (seat 1) played card — left of grid -->
+                            <div class="cas-hokm-trick-slot cas-hokm-trick-slot--left">
+                                <t t-if="trickCards[1]">
+                                    <PlayingCard rank="trickCards[1].rank" suit="trickCards[1].suit" small="true"/>
+                                </t>
+                                <t t-else="">
+                                    <div class="cas-hokm-trick-empty"/>
+                                </t>
+                            </div>
+                            <!-- Right opp (seat 3) played card — right of grid -->
+                            <div class="cas-hokm-trick-slot cas-hokm-trick-slot--right">
+                                <t t-if="trickCards[3]">
+                                    <PlayingCard rank="trickCards[3].rank" suit="trickCards[3].suit" small="true"/>
+                                </t>
+                                <t t-else="">
+                                    <div class="cas-hokm-trick-empty"/>
+                                </t>
+                            </div>
+                            <!-- Human (seat 0) played card — bottom of grid -->
+                            <div class="cas-hokm-trick-slot cas-hokm-trick-slot--bottom">
+                                <t t-if="trickCards[0]">
+                                    <PlayingCard rank="trickCards[0].rank" suit="trickCards[0].suit" small="true"/>
+                                </t>
+                                <t t-else="">
+                                    <div class="cas-hokm-trick-empty"/>
+                                </t>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT seat: opponent (seat 3) -->
+                    <div class="cas-hokm-seat cas-hokm-seat--right">
+                        <div class="cas-felt-label">
+                            Right
+                            <t t-if="state.round and state.round.turn === 3 and state.round.status === 'play'">
+                                <span class="cas-hokm-turn-dot">●</span>
+                            </t>
+                        </div>
+                        <div class="cas-hand cas-hokm-hand--vert">
+                            <t t-if="state.round">
+                                <t t-foreach="Array(state.round.hand_counts[3]).fill(0)" t-as="x" t-key="x_index">
+                                    <PlayingCard faceDown="true" small="true"/>
+                                </t>
+                            </t>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TRUMP CALLING PHASE: show 5 cards + suit buttons -->
+                <t t-if="state.phase === 'trump'">
+                    <div class="cas-hokm-trump-phase">
+                        <div class="cas-felt-label">Your first 5 cards — choose trump suit</div>
+                        <div class="cas-hand cas-hand--center cas-hokm-trump-hand">
+                            <t t-if="state.round">
+                                <t t-foreach="state.round.hand" t-as="c" t-key="c_index">
+                                    <PlayingCard rank="c.rank" suit="c.suit"/>
+                                </t>
+                            </t>
+                        </div>
+                        <div class="cas-hokm-suit-btns">
+                            <t t-foreach="suitCalls" t-as="sc" t-key="sc.suit">
+                                <button class="cas-btn cas-hokm-suit-btn"
+                                        t-attf-style="color: {{ sc.color }};"
+                                        t-att-disabled="state.busy"
+                                        t-on-click="() => this.callTrump(sc.suit)">
+                                    <t t-esc="sc.label"/>
+                                </button>
+                            </t>
+                        </div>
+                    </div>
+                </t>
+
+                <!-- PLAYING PHASE: your hand at the bottom -->
+                <t t-if="state.phase === 'play'">
+                    <div class="cas-hokm-seat cas-hokm-seat--bottom">
+                        <div class="cas-felt-label">
+                            You
+                            <t t-if="isMyTurn">
+                                <span class="cas-hokm-turn-dot">● Your turn</span>
+                            </t>
+                            <t t-else="">
+                                <span class="cas-hokm-waiting">Waiting…</span>
+                            </t>
+                        </div>
+                        <div class="cas-hand cas-hand--center cas-hokm-player-hand">
+                            <t t-foreach="myHand" t-as="c" t-key="c_index">
+                                <div t-att-class="'cas-hokm-card-wrap' + (isLegal(c) ? '' : ' cas-hokm-card--illegal')"
+                                     t-on-click="() => this.playCard(c)">
+                                    <PlayingCard rank="c.rank" suit="c.suit"/>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                </t>
+
+                <!-- Result overlay -->
+                <t t-if="state.phase === 'result'">
+                    <div t-att-class="'cas-result ' + resultClass">
+                        <div class="cas-result__title" t-esc="resultTitle"/>
+                        <div class="cas-result__sub" t-esc="resultSub"/>
+                        <button class="cas-btn" t-on-click="() => this.newRound()">Play Again</button>
+                    </div>
+                </t>
+
+            </div><!-- .cas-table -->
+
+            <!-- Bet bar -->
+            <div class="cas-betbar">
+                <t t-if="state.phase === 'bet'">
+                    <div class="cas-betbar__group">
+                        <t t-foreach="chips" t-as="chip" t-key="chip.v">
+                            <button class="cas-chip-btn" t-attf-style="--c: {{ chip.c }};"
+                                    t-att-disabled="state.busy or chip.v > balance"
+                                    t-on-click="() => this.addChip(chip.v)">
+                                <t t-esc="chip.v"/>
+                            </button>
+                        </t>
+                    </div>
+                    <div class="cas-betbar__group">
+                        <span class="cas-betbar__label">Stake</span>
+                        <span class="cas-stake" t-esc="formatChips(state.stake)"/>
+                        <button class="cas-btn cas-btn--ghost" t-on-click="() => this.clearStake()">Clear</button>
+                    </div>
+                    <div class="cas-betbar__spacer"/>
+                    <button class="cas-btn cas-hokm-deal-btn" t-att-disabled="!canDeal"
+                            t-on-click="() => this.deal()">Deal</button>
+                </t>
+
+                <t t-elif="state.phase === 'trump'">
+                    <span class="cas-betbar__label">Stake</span>
+                    <span class="cas-stake" t-esc="formatChips(state.round.bet)"/>
+                    <div class="cas-betbar__spacer"/>
+                    <span class="cas-felt-label">You are Hakem — pick trump above</span>
+                </t>
+
+                <t t-elif="state.phase === 'play'">
+                    <span class="cas-betbar__label">Stake</span>
+                    <span class="cas-stake" t-esc="formatChips(state.round.bet)"/>
+                    <t t-if="state.round and state.round.trump">
+                        <span class="cas-betbar__label">Trump</span>
+                        <span class="cas-score" t-esc="trumpDisplay"/>
+                    </t>
+                    <div class="cas-betbar__spacer"/>
+                    <span class="cas-felt-label">
+                        Team You/Partner: <t t-esc="tricks[0]"/> · Team Opponents: <t t-esc="tricks[1]"/>
+                    </span>
+                </t>
+
+                <t t-else="">
+                    <span class="cas-betbar__label">Last stake</span>
+                    <span class="cas-stake" t-esc="formatChips(state.round ? state.round.bet : 0)"/>
+                    <div class="cas-betbar__spacer"/>
+                    <button class="cas-btn" t-on-click="() => this.newRound()">Play Again</button>
+                </t>
+            </div><!-- .cas-betbar -->
+
+        </div><!-- .cas-game -->
+    </t>
+</templates>

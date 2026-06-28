@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Demo players so the leaderboard isn't empty and testers can sign in.
+             Login / password pairs below. -->
+        <record id="demo_user_alice" model="res.users">
+            <field name="name">Alice (High Roller)</field>
+            <field name="login">alice</field>
+            <field name="password">alice</field>
+            <field name="groups_id" eval="[(4, ref('base.group_user'))]"/>
+        </record>
+        <record id="demo_user_bob" model="res.users">
+            <field name="name">Bob</field>
+            <field name="login">bob</field>
+            <field name="password">bob</field>
+            <field name="groups_id" eval="[(4, ref('base.group_user'))]"/>
+        </record>
+        <record id="demo_user_carol" model="res.users">
+            <field name="name">Carol</field>
+            <field name="login">carol</field>
+            <field name="password">carol</field>
+            <field name="groups_id" eval="[(4, ref('base.group_user'))]"/>
+        </record>
+
+        <record id="demo_wallet_alice" model="casino.wallet">
+            <field name="user_id" ref="demo_user_alice"/>
+            <field name="balance">25000</field>
+        </record>
+        <record id="demo_wallet_bob" model="casino.wallet">
+            <field name="user_id" ref="demo_user_bob"/>
+            <field name="balance">8200</field>
+        </record>
+        <record id="demo_wallet_carol" model="casino.wallet">
+            <field name="user_id" ref="demo_user_carol"/>
+            <field name="balance">3400</field>
+        </record>
+    </data>
+</odoo>
